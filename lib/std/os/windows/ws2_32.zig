@@ -678,7 +678,7 @@ pub const MSG = struct {
     pub const MAXIOVLEN = 16;
 };
 
-pub const AI = packed struct(u32) {
+pub const AI = bitpack struct(u32) {
     PASSIVE: bool = false,
     CANONNAME: bool = false,
     NUMERICHOST: bool = false,

@@ -279,7 +279,7 @@ test "@ptrCast undefined value at comptime" {
 }
 
 test "comptime @ptrCast with packed struct leaves value unmodified" {
-    const S = packed struct { three: u3 };
+    const S = bitpack struct { three: u3 };
     const st: S = .{ .three = 6 };
     try expect(st.three == 6);
     const p: *const [1]u3 = @ptrCast(&st);
@@ -505,10 +505,10 @@ test "@ptrCast slice of zero-bit type to different slice" {
     };
     try S.doTheTest(void, &.{ {}, {}, {} });
     try S.doTheTest(u0, &.{ 0, 0, 0, 0 });
-    try S.doTheTest(packed struct(u0) {}, &.{ .{}, .{} });
+    try S.doTheTest(bitpack struct(u0) {}, &.{ .{}, .{} });
     try comptime S.doTheTest(void, &.{ {}, {}, {} });
     try comptime S.doTheTest(u0, &.{ 0, 0, 0, 0 });
-    try comptime S.doTheTest(packed struct(u0) {}, &.{ .{}, .{} });
+    try comptime S.doTheTest(bitpack struct(u0) {}, &.{ .{}, .{} });
 }
 
 test "@ptrCast single-item pointer to slice with length 1" {

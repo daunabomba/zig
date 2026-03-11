@@ -225,7 +225,7 @@ const Node = struct {
     /// accessing it.
     next: ?*Node,
 
-    const Size = packed struct(usize) {
+    const Size = bitpack struct(usize) {
         resizing: bool,
         _: @Int(.unsigned, @bitSizeOf(usize) - 1) = 0,
 

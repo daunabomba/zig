@@ -593,10 +593,10 @@ test "@fieldParentPtr unaligned packed struct" {
     if (builtin.zig_backend == .stage2_riscv64) return error.SkipZigTest;
     if (builtin.zig_backend == .stage2_aarch64) return error.SkipZigTest;
 
-    const C = packed struct {
+    const C = bitpack struct {
         a: bool = true,
         b: f32 = 3.14,
-        c: packed struct { x: u8 } = .{ .x = 42 },
+        c: bitpack struct { x: u8 } = .{ .x = 42 },
         d: i32 = 12345,
     };
 
@@ -733,10 +733,10 @@ test "@fieldParentPtr aligned packed struct" {
     if (builtin.zig_backend == .stage2_riscv64) return error.SkipZigTest;
     if (builtin.zig_backend == .stage2_aarch64) return error.SkipZigTest;
 
-    const C = packed struct {
+    const C = bitpack struct {
         a: f32 = 3.14,
         b: i32 = 12345,
-        c: packed struct { x: u8 } = .{ .x = 42 },
+        c: bitpack struct { x: u8 } = .{ .x = 42 },
         d: bool = true,
     };
 
@@ -872,11 +872,11 @@ test "@fieldParentPtr nested packed struct" {
     if (builtin.zig_backend == .stage2_aarch64) return error.SkipZigTest;
 
     {
-        const C = packed struct {
+        const C = bitpack struct {
             a: u8,
-            b: packed struct {
+            b: bitpack struct {
                 a: u8,
-                b: packed struct {
+                b: bitpack struct {
                     a: u8,
                 },
             },
@@ -911,11 +911,11 @@ test "@fieldParentPtr nested packed struct" {
     }
 
     {
-        const C = packed struct {
+        const C = bitpack struct {
             a: u8,
-            b: packed struct {
+            b: bitpack struct {
                 a: u9,
-                b: packed struct {
+                b: bitpack struct {
                     a: u8,
                 },
             },
@@ -950,11 +950,11 @@ test "@fieldParentPtr nested packed struct" {
     }
 
     {
-        const C = packed struct {
+        const C = bitpack struct {
             a: u9,
-            b: packed struct {
+            b: bitpack struct {
                 a: u7,
-                b: packed struct {
+                b: bitpack struct {
                     a: u8,
                 },
             },
@@ -989,11 +989,11 @@ test "@fieldParentPtr nested packed struct" {
     }
 
     {
-        const C = packed struct {
+        const C = bitpack struct {
             a: u9,
-            b: packed struct {
+            b: bitpack struct {
                 a: u8,
-                b: packed struct {
+                b: bitpack struct {
                     a: u8,
                 },
             },
@@ -1035,7 +1035,7 @@ test "@fieldParentPtr packed struct first zero-bit field" {
     if (builtin.zig_backend == .stage2_aarch64) return error.SkipZigTest;
     if (builtin.zig_backend == .stage2_wasm) return error.SkipZigTest;
 
-    const C = packed struct {
+    const C = bitpack struct {
         a: u0 = 0,
         b: f32 = 3.14,
         c: i32 = 12345,
@@ -1142,7 +1142,7 @@ test "@fieldParentPtr packed struct middle zero-bit field" {
     if (builtin.zig_backend == .stage2_aarch64) return error.SkipZigTest;
     if (builtin.zig_backend == .stage2_wasm) return error.SkipZigTest;
 
-    const C = packed struct {
+    const C = bitpack struct {
         a: f32 = 3.14,
         b: u0 = 0,
         c: i32 = 12345,
@@ -1249,7 +1249,7 @@ test "@fieldParentPtr packed struct last zero-bit field" {
     if (builtin.zig_backend == .stage2_aarch64) return error.SkipZigTest;
     if (builtin.zig_backend == .stage2_wasm) return error.SkipZigTest;
 
-    const C = packed struct {
+    const C = bitpack struct {
         a: f32 = 3.14,
         b: i32 = 12345,
         c: u0 = 0,
@@ -1764,13 +1764,13 @@ test "@fieldParentPtr packed union" {
     if (builtin.zig_backend == .stage2_aarch64) return error.SkipZigTest;
     if (builtin.target.cpu.arch.endian() == .big) return error.SkipZigTest; // TODO
 
-    const C = packed union {
-        a: packed struct(u32) {
+    const C = bitpack union {
+        a: bitpack struct(u32) {
             a: bool,
             b: u31 = 0,
         },
         b: f32,
-        c: packed struct(u32) {
+        c: bitpack struct(u32) {
             x: u8,
             b: u24 = 0,
         },
