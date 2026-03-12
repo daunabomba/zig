@@ -1,5 +1,5 @@
-const PackedStruct = bitpack struct { x: u32 };
-const PackedUnion = bitpack union { x: u32 };
+const BitpackStruct = bitpack struct { x: u32 };
+const BitpackUnion = bitpack union { x: u32 };
 
 /// This enum has 256 fields, so `u8` will be its inferred tag type.
 const Enum = enum {
@@ -23,8 +23,8 @@ const Enum = enum {
     // zig fmt: on
 };
 
-const Extern0 = extern struct { val: PackedStruct };
-const Extern1 = extern struct { val: PackedUnion };
+const Extern0 = extern struct { val: BitpackStruct };
+const Extern1 = extern struct { val: BitpackUnion };
 const Extern2 = extern struct { val: Enum };
 
 comptime {
@@ -39,10 +39,10 @@ comptime {
 
 // error
 //
-// :26:38: error: extern structs cannot contain fields of type 'tmp.PackedStruct'
+// :26:38: error: extern structs cannot contain fields of type 'tmp.BitpackStruct'
 // :26:38: note: inferred backing integer of packed struct has unspecified signedness
 // :1:29: note: struct declared here
-// :27:38: error: extern structs cannot contain fields of type 'tmp.PackedUnion'
+// :27:38: error: extern structs cannot contain fields of type 'tmp.BitpackUnion'
 // :27:38: note: inferred backing integer of packed union has unspecified signedness
 // :2:28: note: union declared here
 // :28:38: error: extern structs cannot contain fields of type 'tmp.Enum'
