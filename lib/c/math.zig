@@ -40,6 +40,7 @@ comptime {
         symbol(&frexpl, "frexpl");
         symbol(&hypotf, "hypotf");
         symbol(&hypotl, "hypotl");
+        symbol(&lrintl, "lrintl");
         symbol(&modfl, "modfl");
         symbol(&rintl, "rintl");
     }
@@ -244,6 +245,10 @@ fn lrint(x: f64) callconv(.c) c_long {
 
 fn lrintf(x: f32) callconv(.c) c_long {
     return @intFromFloat(rintf(x));
+}
+
+fn lrintl(x: c_longdouble) callconv(.c) c_long {
+    return @intFromFloat(rintl(x));
 }
 
 fn modfGeneric(comptime T: type, x: T, iptr: *T) T {
