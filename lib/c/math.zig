@@ -6,6 +6,7 @@ const expect = std.testing.expect;
 const expectEqual = std.testing.expectEqual;
 const expectApproxEqAbs = std.testing.expectApproxEqAbs;
 const expectApproxEqRel = std.testing.expectApproxEqRel;
+const ld = @import("../compiler_rt/long_double.zig");
 
 const symbol = @import("../c.zig").symbol;
 
@@ -40,6 +41,7 @@ comptime {
         symbol(&hypotf, "hypotf");
         symbol(&hypotl, "hypotl");
         symbol(&modfl, "modfl");
+        symbol(&rintl, "rintl");
     }
 
     if ((builtin.target.isMinGW() and @sizeOf(f64) != @sizeOf(c_longdouble)) or builtin.target.isMuslLibC() or builtin.target.isWasiLibC()) {
@@ -397,10 +399,33 @@ fn rintf(x: f32) callconv(.c) f32 {
     return y;
 }
 
+fn rintl(x: c_longdouble) c_longdouble {
+    if (@typeInfo(c_longdouble).float.bits == 64)
+        return rint(x);
+
+    const toint = 1.0 / math.floatEps(c_longdouble);
+    const se = ld.signExponent(x);
+
+    if (se & 0x7fff >= 0x3fff + math.floatMantissaBits(c_longdouble) - 1)
+        return x;
+
+    var y: c_longdouble = undefined;
+    if (se >> 15 == 1) {
+        y = x - toint + toint;
+    } else {
+        y = x + toint - toint;
+    }
+
+    if (y == 0)
+        return 0 * x;
+    return y;
+}
+
 fn testRint(comptime T: type) !void {
     const f = switch (T) {
         f32 => rintf,
         f64 => rint,
+        c_longdouble => rintl,
         else => @compileError("rint not implemented for" ++ @typeName(T)),
     };
 
@@ -438,6 +463,7 @@ fn testRint(comptime T: type) !void {
 test "rint" {
     try testRint(f32);
     try testRint(f64);
+    try testRint(c_longdouble);
 }
 
 fn tanh(x: f64) callconv(.c) f64 {
