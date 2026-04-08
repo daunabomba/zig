@@ -381,6 +381,14 @@ fn rint(x: f64) callconv(.c) f64 {
     return y;
 }
 
+test "rint.special" {
+    try testRintSpecial(f64);
+}
+
+test "rint.normal" {
+    try testRintNormal(f64);
+}
+
 fn rintf(x: f32) callconv(.c) f32 {
     const toint: f32 = 1.0 / math.floatEps(f32);
     const a: u32 = @bitCast(x);
@@ -402,6 +410,14 @@ fn rintf(x: f32) callconv(.c) f32 {
         return if (s == 1) -0.0 else 0;
     }
     return y;
+}
+
+test "rintf.special" {
+    try testRintSpecial(f32);
+}
+
+test "rintf.normal" {
+    try testRintNormal(f32);
 }
 
 fn rintl(x: c_longdouble) c_longdouble {
@@ -426,7 +442,31 @@ fn rintl(x: c_longdouble) c_longdouble {
     return y;
 }
 
-fn testRint(comptime T: type) !void {
+test "rintl.special" {
+    try testRintSpecial(c_longdouble);
+}
+
+test "rintl.normal" {
+    try testRintNormal(c_longdouble);
+}
+
+fn testRintSpecial(comptime T: type) !void {
+    const f = switch (T) {
+        f32 => rintf,
+        f64 => rint,
+        c_longdouble => rintl,
+        else => @compileError("rint not implemented for" ++ @typeName(T)),
+    };
+
+    // For the special cases, x itself should be returned
+    try expect(math.isPositiveZero(f(0.0)));
+    try expect(math.isNegativeZero(f(-0.0)));
+    try expect(math.isPositiveInf(f(math.inf(T))));
+    try expect(math.isNegativeInf(f(-math.inf(T))));
+    try expect(math.isNan(f(math.nan(T))));
+}
+
+fn testRintNormal(comptime T: type) !void {
     const f = switch (T) {
         f32 => rintf,
         f64 => rint,
@@ -463,12 +503,6 @@ fn testRint(comptime T: type) !void {
     // Exact half rounds to nearest even (banker's rounding)
     try expectEqual(@as(T, 2.0), f(2.5));
     try expectEqual(@as(T, 4.0), f(3.5));
-}
-
-test "rint" {
-    try testRint(f32);
-    try testRint(f64);
-    try testRint(c_longdouble);
 }
 
 fn tanh(x: f64) callconv(.c) f64 {
