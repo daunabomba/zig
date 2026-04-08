@@ -279,12 +279,24 @@ fn modf(x: f64, iptr: *f64) callconv(.c) f64 {
     return modfGeneric(f64, x, iptr);
 }
 
+test "modf" {
+    try testModf(f64);
+}
+
 fn modff(x: f32, iptr: *f32) callconv(.c) f32 {
     return modfGeneric(f32, x, iptr);
 }
 
+test "modff" {
+    try testModf(f32);
+}
+
 fn modfl(x: c_longdouble, iptr: *c_longdouble) callconv(.c) c_longdouble {
     return modfGeneric(c_longdouble, x, iptr);
+}
+
+test "modfl" {
+    try testModf(c_longdouble);
 }
 
 fn testModf(comptime T: type) !void {
@@ -332,12 +344,6 @@ fn testModf(comptime T: type) !void {
     const pz_frac = f(@as(T, 1000.0), iptr);
     try expect(math.isPositiveZero(pz_frac));
     try expectEqual(@as(T, 1000.0), iptr.*);
-}
-
-test "modf" {
-    try testModf(f32);
-    try testModf(f64);
-    try testModf(c_longdouble);
 }
 
 fn nan(_: [*:0]const c_char) callconv(.c) f64 {
