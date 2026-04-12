@@ -2,11 +2,11 @@ const builtin = @import("builtin");
 
 const std = @import("std");
 const math = std.math;
+const ld = math.long_double;
 const expect = std.testing.expect;
 const expectEqual = std.testing.expectEqual;
 const expectApproxEqAbs = std.testing.expectApproxEqAbs;
 const expectApproxEqRel = std.testing.expectApproxEqRel;
-const ld = @import("../compiler_rt/long_double.zig");
 
 const symbol = @import("../c.zig").symbol;
 
